@@ -1,30 +1,85 @@
-import type P5 from "p5";
-import { AudioInputApi } from "../audio/audio-input";
+import type { AudioInputApi, AudioPlayerApi } from "../audio";
+import { type P5, type P5Constructor } from "../p5-extended"
 import { DataBroker } from "../streams/broker";
 import { DataProducer } from "../streams/producer";
+import type { EventBus } from "../util/event-bus";
+import type { SketchEvents } from "./events";
+import type { SketchMeta } from "./meta";
+import type { ProgressStepper } from "./progress-stepper";
+import type { SketchRole } from "./role";
 
-
-type BaseSketchContext = {
-    p5: typeof P5;
-    canvas: HTMLElement;
-    notify: SketchNotifier;
-    audio?: AudioInputApi;
+/** Sketch Module : Every sketch implements this basic contract*/
+export interface SketchModule<C extends SketchFactoryContext = SketchFactoryContext> {
+    meta: SketchMeta,
+    create: SketchFactory<C>
 }
 
-export type SketchNotifier = {
+/** Base Factory */
+type BaseSketchFactoryContext = {
+    p5: P5Constructor
+    canvas: HTMLElement
+    // notify?: SketchNotifier
+}
+
+/** Dependencies */
+export type PlayerNotifier = {
     loaded: ( p: P5 ) => void;
     ended: ( p: P5 ) => void;
 }
 
-export type ConsumerContext = BaseSketchContext & {
-    broker?: DataBroker | undefined;
-    producer?: never;
+
+/** Factory : As a factory we are just injecting dependencies from the framework */
+export type SketchFactory<C extends SketchFactoryContext = SketchFactoryContext>
+    = ( context: C ) => Promise<P5>
+
+type SketchFactoryContext = BaseSketchFactoryContext & {
+    audio?: AudioPlayerApi | AudioInputApi
+    broker?: DataBroker
+    producer?: DataProducer
 }
 
-export type GeneratorContext = BaseSketchContext & {
-    broker?: never;
-    producer?: DataProducer | undefined;
+/**
+ * PLAYER SYSTEM
+ *
+ * multimonos.com ( as of 25-may-2026 )
+ */
+export type PlayerContext = BaseSketchFactoryContext & {
+    progress: ProgressStepper
+    audio: AudioPlayerApi
+    notify: PlayerNotifier
 }
 
-export type SketchContext = ConsumerContext | GeneratorContext
+/**
+ * RECORDER SYSTEM
+ */
+type BaseRecorderContext = BaseSketchFactoryContext & {
+    role?: SketchRole,
+    audio?: AudioInputApi
+    bridge?: EventBus<SketchEvents>
+}
+
+/** Recorder : As a sketch we can assert which values we consume from the framework */
+export type RecorderContext =
+    | ConsumerContext
+    | GeneratorContext
+    | TransceiverContext
+
+/** Consumer eats data to render */
+export type ConsumerContext = BaseRecorderContext & {
+    broker: DataBroker;
+    producer?: DataProducer;
+}
+
+/** Generate data either numerical or audio */
+export type GeneratorContext = BaseRecorderContext & {
+    broker?: DataBroker;
+    producer: DataProducer;
+}
+
+/** A consumer + generator */
+export type TransceiverContext = BaseRecorderContext & {
+    broker: DataBroker;
+    producer: DataProducer;
+}
+
 
