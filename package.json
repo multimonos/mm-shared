@@ -11,11 +11,11 @@
     "test": "npx vitest --config vitest.config.ts --disable-console-intercept"
   },
   "devDependencies": {
-    "typescript": "^5.0.0",
-    "vitest": "^4.1.6"
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
   },
   "dependencies": {
-    "p5": "^2.2.3",
+    "p5": "^2.4.0",
     "peerjs": "^1.5.5",
     "standardized-audio-context": "^25.3.77"
   }
