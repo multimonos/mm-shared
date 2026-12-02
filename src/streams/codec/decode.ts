@@ -1,4 +1,4 @@
-import { CodecData, CodecLayout, Config, Format, unpack } from "./codec";
+import { type CodecData, type CodecLayout, Config, Format, unpack } from "./codec";
 
 /**
  * do not type the decode fn as Decoder<T>

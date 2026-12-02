@@ -1,4 +1,4 @@
-import { CodecData, Config, Format, pack, U16_MAX, U8_MAX } from "./codec";
+import { type CodecData, Config, Format, pack, U16_MAX, U8_MAX } from "./codec";
 import { quant16, quant8, squant16, squant8 } from "./mapping";
 
 

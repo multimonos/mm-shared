@@ -1,5 +1,5 @@
-import { DataBroker } from "../broker";
-import { DataSink } from "./datasink";
+import type { DataBroker } from "../broker";
+import type { DataSink } from "./datasink";
 
 /**
  * Store a single vec for each sender only.

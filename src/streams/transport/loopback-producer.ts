@@ -1,5 +1,5 @@
-import { DataBroker } from "../broker";
-import { DataProducer } from "../producer";
+import type { DataBroker } from "../broker";
+import type { DataProducer } from "../producer";
 
 export function createLoopbackProducer( broker: DataBroker ): DataProducer {
     return {

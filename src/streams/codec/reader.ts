@@ -1,4 +1,4 @@
-import { CodecLayout, Config, Format, HEADER_SIZE, U16_MAX, U8_MAX } from "./codec";
+import { type CodecLayout, Config, Format, HEADER_SIZE, U16_MAX, U8_MAX } from "./codec";
 import { snorm, unorm } from "./mapping";
 
 

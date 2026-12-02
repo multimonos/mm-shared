@@ -1,7 +1,7 @@
 import type { AudioInputApi, AudioPlayerApi } from "../audio";
 import { type P5, type P5Constructor } from "../p5-extended"
-import { DataBroker } from "../streams/broker";
-import { DataProducer } from "../streams/producer";
+import type { DataBroker } from "../streams/broker";
+import type { DataProducer } from "../streams/producer";
 import type { EventBus } from "../util/event-bus";
 import type { SketchEvents } from "./events";
 import type { SketchMeta } from "./meta";
