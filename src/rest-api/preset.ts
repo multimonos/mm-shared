@@ -2,7 +2,6 @@
 export type PresetResponse = {
     id: string
     type: 'preset'
-    name: string
     consumerId: string
     generatorId: string
 }
