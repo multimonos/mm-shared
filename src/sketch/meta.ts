@@ -65,7 +65,7 @@ export type SelectParam = {
     type: 'select'
     id: string
     label: string
-    value?: string
+    value: string
     options: ParamOption[] | (() => Promise<ParamOption[]>)
 }
 
