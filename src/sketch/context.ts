@@ -50,34 +50,36 @@ export type PlayerContext = BaseSketchFactoryContext & {
 }
 
 /**
- * RECORDER SYSTEM
+ * TRANSCEIVER SYSTEM
+ *
+ * mm-field-recorder app ( as of 5-dec-2026 )
  */
-type BaseRecorderContext = BaseSketchFactoryContext & {
+type BaseTransceiverSketchContext = BaseSketchFactoryContext & {
     role?: SketchRole,
     audio?: AudioInputApi
     bridge?: EventBus<SketchEvents>
 }
 
-/** Recorder : As a sketch we can assert which values we consume from the framework */
-export type RecorderContext =
+/** Transceiver : As a sketch we can assert which values we consume from the framework */
+export type TransceiverSketchContext =
     | ConsumerContext
     | GeneratorContext
-    | TransceiverContext
+    | DuplexContext
 
 /** Consumer eats data to render */
-export type ConsumerContext = BaseRecorderContext & {
+export type ConsumerContext = BaseTransceiverSketchContext & {
     broker: DataBroker;
     producer?: DataProducer;
 }
 
 /** Generate data either numerical or audio */
-export type GeneratorContext = BaseRecorderContext & {
+export type GeneratorContext = BaseTransceiverSketchContext & {
     broker?: DataBroker;
     producer: DataProducer;
 }
 
 /** A consumer + generator */
-export type TransceiverContext = BaseRecorderContext & {
+export type DuplexContext = BaseTransceiverSketchContext & {
     broker: DataBroker;
     producer: DataProducer;
 }
