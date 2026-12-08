@@ -14,6 +14,7 @@ export const defineSketchMeta = (
         tags = [],
         params = {}, // sketch params ... public api for defining ui select, range, toggles etc ...
         variants = [],
+        icon = undefined, // optional track slot icon, see SketchMeta.icon
     } ) => (
     {
         id,
@@ -27,7 +28,8 @@ export const defineSketchMeta = (
         tags,
         usePagination,
         params,
-        variants: defineSketchVariants( variants )
+        variants: defineSketchVariants( variants ),
+        ...( icon ? { icon } : {} ),
     } as SketchMeta
 )
 
