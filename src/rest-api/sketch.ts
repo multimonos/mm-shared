@@ -10,6 +10,8 @@ export type GetSketchResponse = {
 
 export type SketchResponse = {
     id: string
+    name: string
+    description: string
     type: "sketch"
     version: string
     status: 'publish' | 'draft'
