@@ -14,12 +14,12 @@ export type SketchMeta = {
     },
     variants: SketchVariant[]
     /**
-     * The sketch's icon. '' = none. How it's shown is up to each consumer.
+     * The sketch's icon. '' = none.
      * - SVG markup ( starts with `<svg` ):
      *   - must have a square `viewBox` ( eg. "0 0 20 20" ), so it can scale
-     *   - no `width` / `height`: the consumer sets the size
-     *   - colours in `currentColor` ( fill / stroke ), so it takes the surrounding text colour
-     * - Anything else is text, eg. a sequence's symbol "π".
+     *   - no `width`, `height` attrs
+     *   - colours in `currentColor` ( fill / stroke ) to inherit text colour
+     * - Can also be utf-8 text ... a sequence's symbol "π".
      */
     icon: string
 }
@@ -39,27 +39,12 @@ export type SketchVariant = {
     params?: Record<string, any> // use as passthru params for later access
 }
 
-/** Params */
-export type SketchParam =
-    | RangeParam
-    | SelectParam
-
-export type SketchParams = {
-    [key: string]: SketchParam
-}
-
-export type SketchParamChangeHandler = {
-    ( param: RangeParam, newValue: number ): void;
-    ( param: SelectParam, newValue: string ): void;
-}
-
-export type ParamOption = {
-    value: string
-    label: string
-}
-
-/** RangeParam */
-export type RangeParam = {
+/**
+ * SketchParams : range only
+ * - `id` must equal its key in `SketchParams`
+ * - `type` is kept as a discriminator, so other kinds ( eg. toggle ) can be added later
+ */
+export type SketchParam = {
     type: 'range'
     id: string
     label: string
@@ -69,12 +54,9 @@ export type RangeParam = {
     step: number
 }
 
-/** SelectParam : not in use */
-export type SelectParam = {
-    type: 'select'
-    id: string
-    label: string
-    value: string
-    options: ParamOption[] | (() => Promise<ParamOption[]>)
+export type SketchParams = {
+    [key: string]: SketchParam
 }
+
+export type SketchParamChangeHandler = ( param: SketchParam, newValue: number ) => void
 
