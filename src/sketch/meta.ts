@@ -69,7 +69,7 @@ export type RangeParam = {
     step: number
 }
 
-/** SelectParam */
+/** SelectParam : not in use */
 export type SelectParam = {
     type: 'select'
     id: string
