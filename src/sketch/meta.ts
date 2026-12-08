@@ -13,6 +13,15 @@ export type SketchMeta = {
         microphone?: boolean;
     },
     variants: SketchVariant[]
+    /**
+     * Optional icon for the sketch's track slot in the trx, shown in place of the slot number.
+     * - SVG markup ( starts with `<svg` ):
+     *   - must have a square `viewBox` ( eg. "0 0 20 20" ), so it can scale
+     *   - no `width` / `height`: the trx sets the size
+     *   - colours in `currentColor` ( fill / stroke ), so it follows the button's colour
+     * - Anything else is shown as text, eg. a sequence's symbol "π".
+     */
+    icon?: string
 }
 
 /** Type */
