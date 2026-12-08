@@ -3,6 +3,8 @@ export type Sequence =
         id: string
         type: 'sequence',
         name: string
+        /** The constant's maths symbol as its Unicode character, eg. "π", "√2". */
+        symbol: string
         names: string[]
         description: string
         tags: string[]
