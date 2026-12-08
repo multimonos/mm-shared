@@ -1,4 +1,4 @@
-import type { SketchMeta, SketchVariant } from "./meta";
+import type { SketchMeta, SketchParams, SketchVariant } from "./meta";
 
 export const defineSketchMeta = (
     {
@@ -12,9 +12,9 @@ export const defineSketchMeta = (
         usePagination = false,
         permissions = {},
         tags = [],
-        params = {}, // sketch params ... public api for defining ui select, range, toggles etc ...
+        params = {} as SketchParams, /* sketch params ... public api for defining ui controls */
         variants = [],
-        icon = '', // svg markup or text, '' = none ( see SketchMeta.icon )
+        icon = '', /* svg | text | '' = none ( @see SketchMeta.icon ) */
     } ) => (
     {
         id,
