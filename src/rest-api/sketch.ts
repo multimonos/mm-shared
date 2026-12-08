@@ -18,7 +18,7 @@ export type SketchResponse = {
     permissions: Record<string, any>
     tags: string[],
     params: SketchParams
-    icon?: string
+    icon: string
     links: {
         self: string
         source: string

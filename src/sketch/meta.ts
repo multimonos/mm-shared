@@ -14,14 +14,14 @@ export type SketchMeta = {
     },
     variants: SketchVariant[]
     /**
-     * Optional icon for the sketch's track slot in the trx, shown in place of the slot number.
+     * The sketch's icon. '' = none. How it's shown is up to each consumer.
      * - SVG markup ( starts with `<svg` ):
      *   - must have a square `viewBox` ( eg. "0 0 20 20" ), so it can scale
-     *   - no `width` / `height`: the trx sets the size
-     *   - colours in `currentColor` ( fill / stroke ), so it follows the button's colour
-     * - Anything else is shown as text, eg. a sequence's symbol "π".
+     *   - no `width` / `height`: the consumer sets the size
+     *   - colours in `currentColor` ( fill / stroke ), so it takes the surrounding text colour
+     * - Anything else is text, eg. a sequence's symbol "π".
      */
-    icon?: string
+    icon: string
 }
 
 /** Type */
