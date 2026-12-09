@@ -12,20 +12,10 @@ export type EventBusHandlers<T extends EventBusEventMap> = Partial<{ [K in keyof
 
 export interface EventBus<T extends EventBusEventMap> {
     on<K extends keyof T>( event: K, fn: T[K] ): () => void;
+    /** Add a listener per entry of the map. Returns one destroy fn for all of them. */
+    onEach( handlers: EventBusHandlers<T> ): () => void;
     emit<K extends keyof T>( event: K, ...args: Parameters<T[K]> ): void;
     destroy(): void;
-}
-
-/**
- * Add a listener per entry of the map. Returns one destroy fn for all of them.
- * Only uses bus.on( event, fn ), so it works with any bus version: sketches bundle this helper, while the bus they get
- * comes from the host app ( mm-trx ), which may be older.
- */
-export function onEach<T extends EventBusEventMap>( bus: EventBus<T>, handlers: EventBusHandlers<T> ): () => void {
-    const destroyers = ( Object.keys( handlers ) as Array<keyof T> )
-        .map( event => bus.on( event, handlers[event] as T[keyof T] ) )
-
-    return () => destroyers.forEach( destroy => destroy() )
 }
 
 export function createEventBus<T extends EventBusEventMap>(
@@ -60,6 +50,13 @@ export function createEventBus<T extends EventBusEventMap>(
         }
     }
 
+    function onEach( handlers: EventBusHandlers<T> ) {
+        const destroyers = ( Object.keys( handlers ) as Array<keyof T> )
+            .map( event => on( event, handlers[event] as T[keyof T] ) )
+
+        return () => destroyers.forEach( destroy => destroy() )
+    }
+
     function emit<K extends keyof T>( event: K, ...args: Parameters<T[K]> ) {
         log( 'emit', event )
         const eventId = event as string
@@ -72,6 +69,7 @@ export function createEventBus<T extends EventBusEventMap>(
 
     return {
         on,
+        onEach,
         emit,
         destroy,
     }
