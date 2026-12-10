@@ -1,4 +1,4 @@
-import { type EventBusEventMap } from "../util/event-bus";
+import { createEventBus, type EventBus, type EventBusEventMap, type EventBusOptions } from "../util/event-bus";
 
 /** Bridge event names ( trx <-> sketch ). Each event takes zero or one payload object. */
 export const BridgeEvent = {
@@ -28,3 +28,9 @@ export interface BridgeEvents extends EventBusEventMap {
     [BridgeEvent.GeneratorPause]: () => void
     [BridgeEvent.ParamChange]: ( e: ParamChange ) => void
 }
+
+/** The trx <-> sketch bus */
+export type EventBridge = EventBus<BridgeEvents>
+
+export const createEventBridge = ( options: Partial<EventBusOptions> = {} ): EventBridge =>
+    createEventBus<BridgeEvents>( options )

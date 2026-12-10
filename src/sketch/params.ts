@@ -1,5 +1,4 @@
-import type { EventBus } from "../util/event-bus";
-import { BridgeEvent, type BridgeEvents } from "./bridge-events";
+import { BridgeEvent, type EventBridge } from "./bridge-events";
 import type { SketchParams } from "./meta";
 
 /**
@@ -11,7 +10,7 @@ import type { SketchParams } from "./meta";
  */
 export function useParams(
     params: SketchParams,
-    bridge: EventBus<BridgeEvents>,
+    bridge: EventBridge,
     onChange?: ( id: string, value: number ) => void,
 ) {
     const values: Record<string, number> = Object.fromEntries(

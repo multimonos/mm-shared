@@ -2,8 +2,7 @@ import type { AudioInputApi, AudioPlayerApi } from "../audio";
 import { type P5, type P5Constructor } from "../p5-extended"
 import type { DataBroker } from "../streams/broker";
 import type { DataProducer } from "../streams/producer";
-import type { EventBus } from "../util/event-bus";
-import type { BridgeEvents } from "./bridge-events";
+import type { EventBridge } from "./bridge-events";
 import type { SketchMeta } from "./meta";
 import type { ProgressStepper } from "./progress-stepper";
 import type { SketchRole } from "./role";
@@ -57,7 +56,7 @@ export type PlayerContext = BaseSketchFactoryContext & {
 type BaseTransceiverSketchContext = BaseSketchFactoryContext & {
     role?: SketchRole,
     audio?: AudioInputApi
-    bridge: EventBus<BridgeEvents>
+    bridge: EventBridge
 }
 
 /** Transceiver : As a sketch we can assert which values we consume from the framework */
