@@ -3,7 +3,7 @@ import { type P5, type P5Constructor } from "../p5-extended"
 import type { DataBroker } from "../streams/broker";
 import type { DataProducer } from "../streams/producer";
 import type { EventBus } from "../util/event-bus";
-import type { SketchEvents } from "./events";
+import type { BridgeEvents } from "./bridge-events";
 import type { SketchMeta } from "./meta";
 import type { ProgressStepper } from "./progress-stepper";
 import type { SketchRole } from "./role";
@@ -52,12 +52,12 @@ export type PlayerContext = BaseSketchFactoryContext & {
 /**
  * TRANSCEIVER SYSTEM
  *
- * mm-field-recorder app ( as of 5-dec-2026 )
+ * mm-trx app ( as of 5-dec-2026 )
  */
 type BaseTransceiverSketchContext = BaseSketchFactoryContext & {
     role?: SketchRole,
     audio?: AudioInputApi
-    bridge?: EventBus<SketchEvents>
+    bridge: EventBus<BridgeEvents>
 }
 
 /** Transceiver : As a sketch we can assert which values we consume from the framework */
