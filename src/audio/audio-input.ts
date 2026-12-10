@@ -73,3 +73,12 @@ export function getAudioInput(): AudioInputApi {
     }
     return window.mmAudioInput
 }
+
+/** An AudioInputApi with a live analyser ( narrowed by isMicOn ). */
+export type MicOnAudioInput = AudioInputApi & { readonly analyser: IAnalyserNode<IAudioContext> }
+
+/** Mic on = the input has an analyser and its AudioContext is running ( mm-trx suspends it to mute ). For sketches.
+ * A type guard: inside `if ( isMicOn( audio ) )`, audio.analyser is non-null. */
+export function isMicOn( audio: AudioInputApi | null | undefined ): audio is MicOnAudioInput {
+    return !! audio?.analyser && audio.ctx?.state === 'running'
+}
