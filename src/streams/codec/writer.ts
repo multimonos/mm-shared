@@ -1,16 +1,17 @@
-import { type CodecData, Config, Format, pack, U16_MAX, U8_MAX } from "./codec";
+import { type CodecData, Config, Format, pack, type ScalarMax } from "./codec";
 import { quant16, quant8, squant16, squant8 } from "./mapping";
 
+/** Glossary -> see README.md */
 
 export interface CodecWriter {
     // getters
     buf: CodecData;
     format: string;
-    max: typeof U8_MAX | typeof U16_MAX;
-    size: number;
+    max: ScalarMax;
+    dim: number; // components in the packet's vector; @see glossary
 
     // other
-    initBuffer: ( length: number ) => void;
+    initBuffer: ( dim: number ) => void;
     pack: () => Uint8Array;
     quant: ( v: number ) => number;
     squant: ( v: number ) => number;
@@ -19,13 +20,13 @@ export interface CodecWriter {
 }
 
 export type CodecWriterOptions = {
-    size?: number;
+    dim?: number; // components in the packet's vector; @see glossary
 }
 
 export function createCodecWriter(
     format: Format,
     options: CodecWriterOptions = {
-        size: 0
+        dim: 0
     } ): CodecWriter {
 
     // resolve config
@@ -33,21 +34,21 @@ export function createCodecWriter(
     if ( ! conf ) throw new Error( `CodecFormat not found '${ format }'` )
 
     // state
-    let { size } = options
-    let buf: CodecData = new conf.ctor( options.size )
+    let { dim } = options
+    let buf: CodecData = new conf.ctor( options.dim )
 
-    console.log( 'format:', Format[format] )
+    // console.log( 'format:', Format[format] )
 
     // U8
     const u8Writer: CodecWriter = {
         get buf() { return buf },
-        get size() { return size },
+        get dim() { return dim },
         get max() { return conf.max},
         get format() { return Format[format] },
 
-        initBuffer( length: number ) {
-            size = length
-            buf = new Uint8Array( length )
+        initBuffer( n: number ) {
+            dim = n
+            buf = new Uint8Array( n )
         },
 
         /** unsigned quantization ... x : [0.0, 1.0] -> [0, range] */
@@ -69,13 +70,13 @@ export function createCodecWriter(
     // U16
     const u16Writer = {
         get buf() { return buf },
-        get size() { return size },
+        get dim() { return dim },
         get max() { return conf.max },
         get format() { return Format[format] },
 
-        initBuffer( length: number ) {
-            size = length
-            buf = new Uint16Array( length )
+        initBuffer( n: number ) {
+            dim = n
+            buf = new Uint16Array( n )
         },
 
         quant: quant16,

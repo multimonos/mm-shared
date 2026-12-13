@@ -4,17 +4,17 @@ import { decode, decodeU16 } from "../src/streams/codec/decode";
 
 describe.only( 'Codec', () => {
 
-    it( 'should round-trip Vec3_U16 data correctly', () => {
-        // 2 vectors of U16 (6 components * 2 bytes = 12 bytes)
+    it( 'should round-trip U16 data correctly', () => {
+        // 6 u16 components * 2 bytes = 12 bytes
         const input = new Uint16Array( [ 1000, 2000, 3000, 4000, 5000, 6000 ] )
-        const format = Format.vec3_u16
+        const format = Format.u16vec
 
         const packed = pack( format, input )
 
         // Header assertions (Manual byte checks)
         assert.equal( packed[0], 1, 'Version should be 1' )
         assert.equal( packed[1], format, 'Format byte should match enum' )
-        assert.equal( packed[2], 6, 'Stride should be 6 bytes for Vec3_U16' )
+        assert.equal( packed[2], 2, 'Stride should be 2 bytes for U16' )
         assert.equal( packed.byteLength, 16, 'Total length should be 4 (header) + 12 (data)' )
 
         // Unpack and Verify
@@ -25,7 +25,7 @@ describe.only( 'Codec', () => {
 
         if ( bytes ) {
             assert.strictEqual( um.format, format )
-            assert.strictEqual( um.stride, 6 )
+            assert.strictEqual( um.stride, 2 )
 
             // Validate data integrity without a full copy
             const output = new Uint16Array(
@@ -40,7 +40,7 @@ describe.only( 'Codec', () => {
 
     it( 'should handle small Raw_U8 data', () => {
         const input = new Uint8Array( [ 255, 128, 0 ] )
-        const packed = pack( Format.raw_u8, input )
+        const packed = pack( Format.u8vec, input )
         const um: CodecLayout = {}
         const bytes = unpack( packed, um )
 
@@ -70,29 +70,31 @@ describe.only( 'Codec', () => {
             [ 22, 3, 33 ],
         ]
 
-        it( 'vec2_u8', () => {
-            const packed = pack( Format.vec2_u8, new Uint8Array( vals ) )
+        // the consumer knows the shape ( pairs / triples ) and steps by it; the format only gives width + max
+
+        it( 'u8 pairs', () => {
+            const packed = pack( Format.u8vec, new Uint8Array( vals ) )
 
             const lay: CodecLayout = {}
             const bytes = unpack( packed, lay )
-            assert.strictEqual( lay.stride, 2 )
+            assert.strictEqual( lay.stride, 1 )
 
             let n = 0;
-            for ( let i = 0; i < bytes.length; i += lay.stride ) {
-                const vec2 = bytes.subarray( i, i + lay.stride )
+            for ( let i = 0; i < bytes.length; i += 2 ) {
+                const vec2 = bytes.subarray( i, i + 2 )
                 const [ x, y ] = vec2
                 assert.deepEqual( v2[n], [ x, y ] )
                 n++
             }
         } )
 
-        it( 'vec2_u8 ( with decode )', () => {
-            const packed = pack( Format.vec2_u8, new Uint8Array( vals ) )
+        it( 'u8 pairs ( with decode )', () => {
+            const packed = pack( Format.u8vec, new Uint8Array( vals ) )
 
             const lay: CodecLayout = {}
             const data = decode<Uint8Array>( packed, lay )
 
-            assert.strictEqual( lay.stride, 2 )
+            assert.strictEqual( lay.stride, 1 )
             assert.isNotNull( data )
 
             let n = 0;
@@ -104,8 +106,8 @@ describe.only( 'Codec', () => {
             }
         } )
 
-        it( 'vec2_u16', () => {
-            const packed = pack( Format.vec2_u16, new Uint16Array( vals ) )
+        it( 'u16 pairs', () => {
+            const packed = pack( Format.u16vec, new Uint16Array( vals ) )
 
             const lay: CodecLayout = {}
             const data = decodeU16( packed, lay )
@@ -119,8 +121,8 @@ describe.only( 'Codec', () => {
             }
         } )
 
-        it( 'vec2_u16 ( generic )', () => {
-            const packed = pack( Format.vec2_u16, new Uint16Array( vals ) )
+        it( 'u16 pairs ( generic )', () => {
+            const packed = pack( Format.u16vec, new Uint16Array( vals ) )
 
             const lay: CodecLayout = {}
             const data = decode<Uint16Array>( packed, lay )
@@ -134,8 +136,8 @@ describe.only( 'Codec', () => {
             }
         } )
 
-        it( 'vec3_u16 ( generic )', () => {
-            const packed = pack( Format.vec3_u16, new Uint16Array( vals ) )
+        it( 'u16 triples ( generic )', () => {
+            const packed = pack( Format.u16vec, new Uint16Array( vals ) )
 
             const lay: CodecLayout = {}
             const data = decode<Uint16Array>( packed, lay )

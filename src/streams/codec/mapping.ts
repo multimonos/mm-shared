@@ -1,5 +1,8 @@
 import { U16_MAX, U8_MAX } from "./codec";
 
+/** Glossary -> see README.md */
+
+
 /**
  * Generally,
  *

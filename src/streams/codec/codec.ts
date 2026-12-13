@@ -1,67 +1,57 @@
-export const HEADER_SIZE = 4 // 1 word
-export const VERSION: Version = 1
+/** Glossary -> see README.md */
+export const VERSION = 1
+export const HEADER_BYTES = 4 // 1 word
 export const U8_MAX = 255 as const
 export const U16_MAX = 65535 as const
-
-export function strideFor( format: Format ): number {
-    return Config[format].stride || 1
-}
+export type ScalarMax = typeof U8_MAX | typeof U16_MAX
 
 
 /** Types */
-export type Version = 1
-
 export type CodecData<T extends Uint8Array | Uint16Array = Uint8Array | Uint16Array> = T
 
 export type CodecLayout = {
     format?: Format;
-    stride?: number; // Useful for iter a Uint8Array only
-    size?: number; // Useful for iter Uint8Array only
+    stride?: number; // @see glossary
+    width?: number; // @see glossary
     max?: number;
 }
 
 export enum Format {
     unknown = 0xff,
 
-    raw_u8 = 0x1, // vector of N u8 ( raw values )
-    raw_u16 = 0x2, // vector of N u16 ( raw values )
-    raw_u16i = 0x3, // vector of N u16 tuples ( value, index )
+    u8vec = 0x1, // vector of N u8 scalar values
+    u16vec = 0x2, // vector of N u16 scalar values
 
     audio_freq_u8 = 0x10, // vector of N db levels as u8
     audio_freq_u16 = 0x11, // vector of N db levels as u16
 
     audio_time_u8 = 0x20, // vector of N signed floats as u8
     audio_time_u16 = 0x21, // vector N signed floats as u16
-
-    vec2_u8 = 0x30, // position vec2 as u8
-    vec2_u16 = 0x31, // position vec2 as u16
-    vec3_u8 = 0x32, // position vec3 as u8
-    vec3_u16 = 0x33,// position vec3 as u16
 }
 
 
 /** Config / Registry */
 export const Config: Record<Format, {
-    format: Format; // Format: <shape>_<scalar-type>
-    stride: number; // Stride: distance to the next vector in bytes
-    size: number; // Size: width of each vector component in bytes
-    max: typeof U8_MAX | typeof U16_MAX;
+    format: Format; // Format: [<shape>_]<scalar-type>
+    stride: number; // @see glossary
+    width: number; // @see glossary
+    max: ScalarMax;
     ctor: // Constructor : constructor used to store Format
         | typeof Uint8Array
         | typeof Uint16Array
 }> = {
-    [Format.unknown]: { format: Format.unknown, stride: 0, size: 0, ctor: null, max: null },
-    [Format.raw_u8]: { format: Format.raw_u8, stride: 1, size: 1, ctor: Uint8Array, max: U8_MAX },
-    [Format.raw_u16]: { format: Format.raw_u16, stride: 2, size: 2, ctor: Uint16Array, max: U16_MAX },
-    [Format.raw_u16i]: { format: Format.raw_u16, stride: 4, size: 2, ctor: Uint16Array, max: U16_MAX },
-    [Format.audio_freq_u8]: { format: Format.audio_freq_u8, stride: 1, size: 1, ctor: Uint8Array, max: U8_MAX },
-    [Format.audio_freq_u16]: { format: Format.audio_freq_u16, stride: 2, size: 2, ctor: Uint16Array, max: U16_MAX },
-    [Format.audio_time_u8]: { format: Format.audio_time_u8, stride: 1, size: 1, ctor: Uint8Array, max: U8_MAX },
-    [Format.audio_time_u16]: { format: Format.audio_time_u16, stride: 2, size: 2, ctor: Uint16Array, max: U16_MAX },
-    [Format.vec2_u8]: { format: Format.vec2_u8, stride: 2, size: 1, ctor: Uint8Array, max: U8_MAX },
-    [Format.vec2_u16]: { format: Format.vec2_u16, stride: 4, size: 2, ctor: Uint16Array, max: U16_MAX },
-    [Format.vec3_u8]: { format: Format.vec3_u8, stride: 3, size: 1, ctor: Uint8Array, max: U8_MAX },
-    [Format.vec3_u16]: { format: Format.vec3_u16, stride: 6, size: 2, ctor: Uint16Array, max: U16_MAX },
+    [Format.unknown]: { format: Format.unknown, stride: 0, width: 0, ctor: null, max: null },
+    [Format.u8vec]: { format: Format.u8vec, stride: 1, width: 1, ctor: Uint8Array, max: U8_MAX },
+    [Format.u16vec]: { format: Format.u16vec, stride: 2, width: 2, ctor: Uint16Array, max: U16_MAX },
+    [Format.audio_freq_u8]: { format: Format.audio_freq_u8, stride: 1, width: 1, ctor: Uint8Array, max: U8_MAX },
+    [Format.audio_freq_u16]: { format: Format.audio_freq_u16, stride: 2, width: 2, ctor: Uint16Array, max: U16_MAX },
+    [Format.audio_time_u8]: { format: Format.audio_time_u8, stride: 1, width: 1, ctor: Uint8Array, max: U8_MAX },
+    [Format.audio_time_u16]: { format: Format.audio_time_u16, stride: 2, width: 2, ctor: Uint16Array, max: U16_MAX },
+}
+
+
+export function strideFor( format: Format ): number {
+    return Config[format].stride || 1
 }
 
 
@@ -72,7 +62,7 @@ export const Config: Record<Format, {
  */
 export function pack( format: Format, data: CodecData ): Uint8Array {
     // allocate new memory to add header
-    const bytes = new Uint8Array( HEADER_SIZE + data.byteLength )
+    const bytes = new Uint8Array( HEADER_BYTES + data.byteLength )
 
     // define header
     bytes[0] = VERSION;
@@ -80,8 +70,8 @@ export function pack( format: Format, data: CodecData ): Uint8Array {
     bytes[2] = strideFor( format )
     bytes[3] = 0 // filler
 
-    // copy the data into the packet using header size as the offset
-    bytes.set( new Uint8Array( data.buffer, data.byteOffset, data.byteLength ), HEADER_SIZE )
+    // copy the data into the packet using the header bytes as the offset
+    bytes.set( new Uint8Array( data.buffer, data.byteOffset, data.byteLength ), HEADER_BYTES )
 
     return bytes
 }
@@ -95,7 +85,7 @@ export function pack( format: Format, data: CodecData ): Uint8Array {
  * NOTE always return uint8array
  */
 export function unpack( bytes: Uint8Array, layout?: CodecLayout ): Uint8Array | null {
-    if ( bytes.byteLength < HEADER_SIZE ) return null;
+    if ( bytes.byteLength < HEADER_BYTES ) return null;
 
     const conf = Config[bytes[1] as Format]
     if ( ! conf ) return null;
@@ -103,11 +93,11 @@ export function unpack( bytes: Uint8Array, layout?: CodecLayout ): Uint8Array | 
     if ( layout ) {
         layout.format = bytes[1] as Format
         layout.stride = conf.stride
-        layout.size = conf.size
+        layout.width = conf.width
         layout.max = conf.max
     }
 
     // zero copy not zero alloc
-    return bytes.subarray( HEADER_SIZE )
+    return bytes.subarray( HEADER_BYTES )
 }
 

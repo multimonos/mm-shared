@@ -1,18 +1,20 @@
-import { type CodecLayout, Config, Format, HEADER_SIZE, U16_MAX, U8_MAX } from "./codec";
+import { type CodecLayout, Config, Format, HEADER_BYTES, type ScalarMax } from "./codec";
 import { snorm, unorm } from "./mapping";
 
+/** Glossary -> see README.md */
 
 export interface CodecReader {
     // getters
     buf: Uint8Array;
     format: string;
     layout: CodecLayout;
-    max: typeof U8_MAX | typeof U16_MAX;
+    max: ScalarMax;
     stride: number;
+    width: number;
 
     // reading
     unpack: ( bytes: Uint8Array ) => Uint8Array | null;
-    count: number;
+    dim: number;
     nth: ( index: number ) => number,
     read: ( bytes: Uint8Array, start: number ) => number;
 
@@ -31,7 +33,7 @@ export function createCodecReader() {
     let layout: CodecLayout = {
         format: Format.unknown,
         stride: 0,
-        size: 0,
+        width: 0,
         max: 0
     }
 
@@ -41,9 +43,10 @@ export function createCodecReader() {
         get layout() { return layout; },
         get max() { return layout.max },
         get stride() { return layout.stride },
+        get width() { return layout.width },
 
         unpack: ( bytes: Uint8Array ) => {
-            if ( bytes.byteLength < HEADER_SIZE ) return null;
+            if ( bytes.byteLength < HEADER_BYTES ) return null;
 
             const conf = Config[bytes[1] as Format]
             if ( ! conf ) return null;
@@ -51,14 +54,14 @@ export function createCodecReader() {
             // update buffer layout
             layout.format = bytes[1] as Format
             layout.stride = conf.stride
-            layout.size = conf.size
+            layout.width = conf.width
             layout.max = conf.max
 
             // create a view
-            view = new DataView( bytes.buffer, bytes.byteOffset + HEADER_SIZE, bytes.byteLength - HEADER_SIZE )
+            view = new DataView( bytes.buffer, bytes.byteOffset + HEADER_BYTES, bytes.byteLength - HEADER_BYTES )
 
             // zero copy not zero alloc
-            buf = bytes.subarray( HEADER_SIZE )
+            buf = bytes.subarray( HEADER_BYTES )
 
             return buf
         },
@@ -73,23 +76,23 @@ export function createCodecReader() {
             return snorm( v, layout.max )
         },
 
-        /** term count */
-        get count() {
-            return layout.size ? buf.length / layout.size : 0
+        /** components in the packet's vector ( payload bytes / width ); @see glossary */
+        get dim() {
+            return layout.width ? buf.length / layout.width : 0
         },
 
-        /** nth term raw value accessor ... n -> [0, range] */
+        /** the nth component, raw ( 0 … max ) */
         nth: ( index: number ) => {
             // access simplified via the data view scavenger
-            if ( ! layout.size ) return 0;
+            if ( ! layout.width ) return 0;
 
-            const offset = index * layout.size
+            const offset = index * layout.width
 
-            if ( layout.size === 1 ) {
+            if ( layout.width === 1 ) {
                 return view.getUint8( offset )
             }
 
-            if ( layout.size === 2 ) {
+            if ( layout.width === 2 ) {
                 return view.getUint16( offset, true ) // little endian
             }
 
@@ -98,7 +101,7 @@ export function createCodecReader() {
 
         /** low level reader for unpacked data */
         read: ( bytes: Uint8Array, start: number ) => {
-            return readBytes( bytes, start, layout.size )
+            return readBytes( bytes, start, layout.width )
         },
 
         /** dump basic reader data */

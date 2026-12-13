@@ -43,7 +43,7 @@ describe( `Data Maniuplations`, () => {
 
             const unpacked = reader.unpack( packed )
 
-            for ( let i = 0; i < reader.count; i++ ) {
+            for ( let i = 0; i < reader.dim; i++ ) {
                 const x = snorm( reader.nth( i ), reader.max )
                 expect( x ).toBeCloseTo( floats[i], 1 )
             }
@@ -62,7 +62,7 @@ describe( `Data Maniuplations`, () => {
 
             const unpacked = reader.unpack( packed )
 
-            for ( let i = 0; i < reader.count; i++ ) {
+            for ( let i = 0; i < reader.dim; i++ ) {
                 const x = snorm( reader.nth( i ), reader.max )
                 expect( x ).toBeCloseTo( floats[i], 4 )
             }
@@ -83,7 +83,7 @@ describe( `Data Maniuplations`, () => {
 
             let j = 0
             for ( let i = 0; i < bytes.length; i += reader.stride ) {
-                const n = i / reader.layout.size // !! index is bytewise
+                const n = i / reader.layout.width // !! index is bytewise
                 const raw = reader.read( bytes, i )
                 const x = snorm( raw, reader.max )
                 expect( x ).toBeCloseTo( floats[n], 1 )

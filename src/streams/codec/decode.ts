@@ -1,5 +1,8 @@
 import { type CodecData, type CodecLayout, Config, Format, unpack } from "./codec";
 
+/** Glossary -> see README.md */
+
+
 /**
  * do not type the decode fn as Decoder<T>
  */
@@ -45,7 +48,7 @@ export function decode<T extends CodecData>( buf: Uint8Array, layout?: CodecLayo
     const data = new conf.ctor(
         bytes.buffer as ArrayBuffer,
         bytes.byteOffset,
-        bytes.byteLength / conf.size
+        bytes.byteLength / conf.width
     ) as unknown as T
     dbg && console.log( { data } )
 
