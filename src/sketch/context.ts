@@ -53,10 +53,16 @@ export type PlayerContext = BaseSketchFactoryContext & {
  *
  * mm-trx app ( as of 5-dec-2026 )
  */
+
+/** Playback state owned by mm-trx: live getters, read it where you use it ( don't destructure `playing` ) */
+export type Playback = { readonly playing: boolean }
+
 type BaseTransceiverSketchContext = BaseSketchFactoryContext & {
     role?: SketchRole,
     audio?: AudioInputApi
     bridge: EventBridge
+    meta: SketchMeta // the sketch module's own meta ( SketchModule.meta )
+    playback: Playback // this slot's playback, from the transceiver machine
 }
 
 /** Transceiver : As a sketch we can assert which values we consume from the framework */
