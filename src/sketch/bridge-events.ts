@@ -6,10 +6,6 @@ export const BridgeEvent = {
     /** sketch -> trx : ready */
     Loaded: 'sketch:loaded',
 
-    /** trx -> sketch : ctrl */
-    Start: 'sketch:start',
-    Pause: 'sketch:pause',
-
     /** trx -> sketch : start over, the sketch decides what that means */
     Reset: 'sketch:reset',
 
@@ -25,8 +21,6 @@ export type ParamChange = { id: string, value: number }
 
 export interface BridgeEvents extends EventBusEventMap {
     [BridgeEvent.Loaded]: ( e: SketchLoaded ) => void
-    [BridgeEvent.Start]: () => void
-    [BridgeEvent.Pause]: () => void
     [BridgeEvent.Reset]: () => void
     [BridgeEvent.Param]: ( e: ParamChange ) => void
 }
