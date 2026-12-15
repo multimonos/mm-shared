@@ -10,6 +10,9 @@ export const BridgeEvent = {
     Start: 'sketch:start',
     Pause: 'sketch:pause',
 
+    /** trx -> sketch : start over, the sketch decides what that means */
+    Reset: 'sketch:reset',
+
     /** trx -> sketch: a param control changed ... used in place of a peerjs data send to localize param changes between trx and sketch */
     Param: 'sketch:param',
 } as const
@@ -24,6 +27,7 @@ export interface BridgeEvents extends EventBusEventMap {
     [BridgeEvent.Loaded]: ( e: SketchLoaded ) => void
     [BridgeEvent.Start]: () => void
     [BridgeEvent.Pause]: () => void
+    [BridgeEvent.Reset]: () => void
     [BridgeEvent.Param]: ( e: ParamChange ) => void
 }
 
