@@ -11,6 +11,9 @@ export const BridgeEvent = {
 
     /** trx -> sketch: a param control changed ... used in place of a peerjs data send to localize param changes between trx and sketch */
     Param: 'sketch:param',
+
+    /** trx -> consumer sketch : another generator was selected, the sketch decides what that means */
+    GeneratorChanged: 'generator:changed',
 } as const
 
 /** Payload of BridgeEvent.Loaded : the sketch's own meta.id */
@@ -23,6 +26,7 @@ export interface BridgeEvents extends EventBusEventMap {
     [BridgeEvent.Loaded]: ( e: SketchLoaded ) => void
     [BridgeEvent.Reset]: () => void
     [BridgeEvent.Param]: ( e: ParamChange ) => void
+    [BridgeEvent.GeneratorChanged]: () => void
 }
 
 /** The trx <-> sketch bus */
