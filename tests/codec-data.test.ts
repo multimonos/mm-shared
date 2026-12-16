@@ -79,11 +79,11 @@ describe( `Data Maniuplations`, () => {
 
             const packed = u16writer.pack()
 
-            const bytes = reader.unpack( packed )
+            const bytes = reader.unpack( packed )!
 
             let j = 0
             for ( let i = 0; i < bytes.length; i += reader.stride ) {
-                const n = i / reader.layout.width // !! index is bytewise
+                const n = i / reader.width // !! index is bytewise
                 const raw = reader.read( bytes, i )
                 const x = snorm( raw, reader.max )
                 expect( x ).toBeCloseTo( floats[n], 1 )

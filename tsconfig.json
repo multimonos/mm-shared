@@ -4,8 +4,8 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "ignoreDeprecations": "6.0",
-    "rootDir": "src",
-    "strict": false,
+    "rootDir": ".",          // src + tests
+    "strict": true,           // mm-trx checks this code as strict
     "declaration": true,      // Changed: Generates type definitions for your apps
     "declarationMap": true,   // New: Let's you "Go to Definition" in your editor
     "allowJs": true,

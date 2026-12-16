@@ -1,6 +1,8 @@
 import { assert, describe, it } from 'vitest'
 import { CodecLayout, Format, pack, unpack } from '../src/streams/codec/codec'
 import { decode, decodeU16 } from "../src/streams/codec/decode";
+import { type CodecReader, createCodecReader } from "../src/streams/codec/reader";
+import { createCodecWriter } from "../src/streams/codec/writer";
 
 describe.only( 'Codec', () => {
 
@@ -54,6 +56,64 @@ describe.only( 'Codec', () => {
         assert.isNull( unpack( tiny ) )
     } )
 
+    // 0xff used to be Format.unknown, and passed as a real format
+    it.each( [ 0x0, 0x7, 0xff ] )( 'should return null for an unrecognised format byte ( %i )', ( format ) => {
+        const packed = pack( Format.u8vec, new Uint8Array( [ 1, 2 ] ) )
+        packed[1] = format
+        assert.isNull( unpack( packed ) )
+        assert.isNull( decode( packed ) )
+    } )
+
+    it( 'should throw when creating a writer for an unrecognised format', () => {
+        assert.throws( () => createCodecWriter( 0xff as Format ), 'CodecFormat not found' )
+    } )
+
+    describe( 'Reader', () => {
+
+        const good = pack( Format.u16vec, new Uint16Array( [ 1000, 2000 ] ) )
+        const badFormat = good.slice()
+        badFormat[1] = 0xff
+        const tooShort = new Uint8Array( [ 0, 1, 2 ] )
+
+        const assertEmpty = ( reader: CodecReader ) => {
+            assert.strictEqual( reader.dim, 0 )
+            assert.strictEqual( reader.nth( 0 ), 0 )
+            assert.strictEqual( reader.buf.length, 0 )
+            assert.strictEqual( reader.width, 0 )
+            assert.strictEqual( reader.format, 'UNKNOWN' )
+        }
+
+        it( 'should be empty before the first packet', () => {
+            assertEmpty( createCodecReader() )
+        } )
+
+        it( 'should be empty after destroy', () => {
+            const reader = createCodecReader()
+            reader.unpack( good )
+            reader.destroy()
+            assertEmpty( reader )
+        } )
+
+        it.each( [
+            [ 'unrecognised format', badFormat ],
+            [ 'too short', tooShort ],
+        ] )( 'should not keep the last packet after a bad one ( %s )', ( _, bad ) => {
+            const reader = createCodecReader()
+
+            reader.unpack( good )
+            assert.strictEqual( reader.dim, 2 )
+            assert.strictEqual( reader.format, 'u16vec' )
+
+            assert.isNull( reader.unpack( bad ) )
+            assertEmpty( reader )
+
+            // and it recovers
+            reader.unpack( good )
+            assert.strictEqual( reader.dim, 2 )
+            assert.strictEqual( reader.nth( 1 ), 2000 )
+        } )
+    } )
+
 
     describe( 'Usage', () => {
 
@@ -78,6 +138,7 @@ describe.only( 'Codec', () => {
             const lay: CodecLayout = {}
             const bytes = unpack( packed, lay )
             assert.strictEqual( lay.stride, 1 )
+            assert.isNotNull( bytes )
 
             let n = 0;
             for ( let i = 0; i < bytes.length; i += 2 ) {
@@ -111,6 +172,7 @@ describe.only( 'Codec', () => {
 
             const lay: CodecLayout = {}
             const data = decodeU16( packed, lay )
+            assert.isNotNull( data )
 
             let n = 0;
             for ( let i = 0; i < data.length; i += 2 ) {
@@ -126,6 +188,7 @@ describe.only( 'Codec', () => {
 
             const lay: CodecLayout = {}
             const data = decode<Uint16Array>( packed, lay )
+            assert.isNotNull( data )
 
             let n = 0;
             for ( let i = 0; i < data.length; i += 2 ) {
@@ -141,6 +204,7 @@ describe.only( 'Codec', () => {
 
             const lay: CodecLayout = {}
             const data = decode<Uint16Array>( packed, lay )
+            assert.isNotNull( data )
 
             let n = 0;
             for ( let i = 0; i < data.length; i += 3 ) {

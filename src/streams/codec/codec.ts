@@ -17,8 +17,6 @@ export type CodecLayout = {
 }
 
 export enum Format {
-    unknown = 0xff,
-
     u8vec = 0x1, // vector of N u8 scalar values
     u16vec = 0x2, // vector of N u16 scalar values
 
@@ -40,7 +38,6 @@ export const Config: Record<Format, {
         | typeof Uint8Array
         | typeof Uint16Array
 }> = {
-    [Format.unknown]: { format: Format.unknown, stride: 0, width: 0, ctor: null, max: null },
     [Format.u8vec]: { format: Format.u8vec, stride: 1, width: 1, ctor: Uint8Array, max: U8_MAX },
     [Format.u16vec]: { format: Format.u16vec, stride: 2, width: 2, ctor: Uint16Array, max: U16_MAX },
     [Format.audio_freq_u8]: { format: Format.audio_freq_u8, stride: 1, width: 1, ctor: Uint8Array, max: U8_MAX },

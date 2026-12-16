@@ -1,13 +1,29 @@
-import { type CodecLayout, Config, Format, HEADER_BYTES, type ScalarMax } from "./codec";
-import { snorm, unorm } from "./mapping";
+import {
+    type CodecLayout,
+    Config,
+    Format,
+    HEADER_BYTES,
+    type ScalarMax
+} from "./codec";
+import {
+    snorm,
+    unorm
+} from "./mapping";
 
 /** Glossary -> see README.md */
+
+/** format is undefined while the reader is empty */
+type ReaderLayout = CodecLayout & {
+    stride: number,
+    width: number,
+    max: number
+}
 
 export interface CodecReader {
     // getters
     buf: Uint8Array;
-    format: string;
-    layout: CodecLayout;
+    format: string; // 'UNKNOWN' while the reader is empty
+    layout: ReaderLayout;
     max: ScalarMax;
     stride: number;
     width: number;
@@ -27,27 +43,56 @@ export interface CodecReader {
 }
 
 export function createCodecReader() {
+    // initial state
+    const emptyBuf = new Uint8Array( 0 )
+    const emptyView = new DataView( emptyBuf.buffer )
+
     // scavengers
-    let buf: Uint8Array = new Uint8Array( 0 )
-    let view = new DataView( buf.buffer )
-    let layout: CodecLayout = {
-        format: Format.unknown,
+    let buf: Uint8Array = emptyBuf
+    let view: DataView = emptyView
+    const layout: ReaderLayout = {
+        format: undefined,
         stride: 0,
         width: 0,
         max: 0
     }
 
+    // Display only, 'UNKNOWN' isn't a Format
+    const formatName = () => layout.format === undefined ? 'UNKNOWN' : Format[layout.format]
+
+    // revert back to the initial state
+    const clear = () => {
+        buf = emptyBuf
+        view = emptyView
+        layout.format = undefined
+        layout.stride = 0
+        layout.width = 0
+        layout.max = 0
+    }
+
     return {
         get buf() { return buf },
-        get format() { return Format[layout.format] },
+        get format() { return formatName() },
         get layout() { return layout; },
         get max() { return layout.max },
         get stride() { return layout.stride },
         get width() { return layout.width },
 
+        /**
+         * Fills the reader from a packet. The reader describes the last packet you gave it, and is empty if that one
+         * couldn't be read. Check either,
+         * : the result ... null = couldn't be read
+         * : dim ... 0 = nothing to read, or compare it to the size you expect
+         */
         unpack: ( bytes: Uint8Array ) => {
+            // the reader describes the last packet you gave it. If that
+            // packet couldn't be read, it's empty.
+            clear() // reset to a known state
+
+            // bad
             if ( bytes.byteLength < HEADER_BYTES ) return null;
 
+            // unknown format
             const conf = Config[bytes[1] as Format]
             if ( ! conf ) return null;
 
@@ -107,13 +152,13 @@ export function createCodecReader() {
         /** dump basic reader data */
         log: () => {
             console.log( 'CodecReader:', {
-                format: Format[layout.format],
+                format: formatName(),
                 layout,
             } )
         },
 
         destroy: () => {
-
+            clear() // let go of the last packet
         }
 
     } as CodecReader

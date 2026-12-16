@@ -34,8 +34,8 @@ export function createCodecWriter(
     if ( ! conf ) throw new Error( `CodecFormat not found '${ format }'` )
 
     // state
-    let { dim } = options
-    let buf: CodecData = new conf.ctor( options.dim )
+    let { dim = 0 } = options
+    let buf: CodecData = new conf.ctor( dim )
 
     // console.log( 'format:', Format[format] )
 
@@ -62,7 +62,7 @@ export function createCodecWriter(
         },
 
         destroy:()=>{
-            // @todo
+            // nothing to release: the buffer is the writer's own, and pack() copies it
         }
 
     } as CodecWriter
@@ -87,7 +87,7 @@ export function createCodecWriter(
         },
 
         destroy:()=>{
-            // @todo
+            // nothing to release: the buffer is the writer's own, and pack() copies it
         }
     } as CodecWriter
 
