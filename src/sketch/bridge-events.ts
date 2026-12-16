@@ -26,10 +26,19 @@ export interface BridgeEvents extends EventBusEventMap {
 }
 
 /** The trx <-> sketch bus */
-export type EventBridge = EventBus<BridgeEvents>
+export type EventBridge = EventBus<BridgeEvents> & {
+    /** Shorthand for on( BridgeEvent.Reset, fn ). Returns a cleanup fn, call it in p.destroy. */
+    onReset( fn: BridgeEvents[typeof BridgeEvent.Reset] ): () => void
+}
 
 /** One bridge per sketch slot: the bus an event arrives on identifies the sketch */
 export type EventBridges = Record<SketchRole, EventBridge>
 
-export const createEventBridge = ( options: Partial<EventBusOptions> = {} ): EventBridge =>
-    createEventBus<BridgeEvents>( options )
+export const createEventBridge = ( options: Partial<EventBusOptions> = {} ): EventBridge => {
+    const bus = createEventBus<BridgeEvents>( options )
+
+    return {
+        ...bus,
+        onReset: fn => bus.on( BridgeEvent.Reset, fn ),
+    }
+}
