@@ -8,6 +8,8 @@ export type Sequence =
         names: string[]
         description: string
         tags: string[]
+        /** Manual order in lists, lowest first. null = not set, sorts last. */
+        position: number | null
         links: {
             about: string
             data: string

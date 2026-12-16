@@ -19,6 +19,8 @@ export type SketchResponse = {
     tags: string[],
     params: SketchParams
     icon: string
+    /** Manual order in lists, lowest first. null = not set, sorts last. */
+    position: number | null
     links: {
         self: string
         source: string

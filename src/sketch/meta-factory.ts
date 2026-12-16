@@ -15,6 +15,7 @@ export const defineSketchMeta = (
         params = {} as SketchParams, /* sketch params ... public api for defining ui controls */
         variants = [],
         icon = '', /* svg | text | '' = none ( @see SketchMeta.icon ) */
+        position = null as number | null, /* manual order in lists ( @see SketchMeta.position ) */
     } ) => (
     {
         id,
@@ -30,6 +31,7 @@ export const defineSketchMeta = (
         params,
         variants: defineSketchVariants( variants ),
         icon,
+        position,
     } as SketchMeta
 )
 

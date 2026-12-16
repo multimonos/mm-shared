@@ -22,6 +22,8 @@ export type SketchMeta = {
      * - Can also be utf-8 text ... a sequence's symbol "π".
      */
     icon: string
+    /** Manual order in lists: whole numbers, lowest first. null = not set, sorts last. */
+    position: number | null
 }
 
 /** Type */
